@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de Entrada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceae4;--card:#fbfaf7;--ink:#14213d;--mute:#5d6577;--line:#d6d2c7;--acc:#e8a317;--accink:#14213d;--ok:#1d7a4d;--bad:#b3261e;--badbg:#f8e1df;--okbg:#dff0e6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--card:#16203a;--ink:#eef0f6;--mute:#9aa4bd;--line:#2a3658;--acc:#f2b632;--accink:#14213d;--ok:#6fd49c;--bad:#ff8f86;--badbg:#3a1f26;--okbg:#17352a}}
+:root[data-theme="dark"]{--bg:#0e1424;--card:#16203a;--ink:#eef0f6;--mute:#9aa4bd;--line:#2a3658;--acc:#f2b632;--accink:#14213d;--ok:#6fd49c;--bad:#ff8f86;--badbg:#3a1f26;--okbg:#17352a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;justify-content:center;padding:24px 16px}
+main{width:100%;max-width:480px}
+h1{font-size:1.6rem;font-weight:800;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .full{grid-column:1/-1}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:6px}
+.f{position:relative}
+.f span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:.95rem;pointer-events:none}
+.f.r span{left:auto;right:12px}
+input{width:100%;font:inherit;font-size:1.05rem;font-weight:600;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:12px 12px 12px 38px}
+.f.r input{padding:12px 34px 12px 12px}
+.f.n input{padding:12px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.res{margin-top:16px;background:var(--ink);color:var(--card);border-radius:18px;padding:20px}
+:root[data-theme="dark"] .res,.res{--rc:#fbfaf7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .res{background:var(--acc);color:var(--accink)}}
+.res small{opacity:.75;font-size:.85rem}
+.big{font-size:2.6rem;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:4px 0 0;font-variant-numeric:tabular-nums;word-break:break-all}
+.res .big{color:var(--acc)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .res .big{color:var(--accink)}}
+.status{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:.9rem;font-weight:600}
+.status.ok{background:var(--okbg);color:var(--ok)}
+.status.bad{background:var(--badbg);color:var(--bad)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:1.05rem;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat small{color:var(--mute);font-size:.78rem}
+.btns{display:flex;gap:10px;margin-top:16px}
+button{font:inherit;font-weight:600;border-radius:12px;padding:13px 14px;cursor:pointer;border:1.5px solid var(--line);background:transparent;color:var(--ink)}
+button.p{flex:1;background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.err{color:var(--bad);font-size:.8rem;margin-top:4px;min-height:1em}
+</style>
+</head>
+<body>
+<main>
+<h1>Calculadora de Entrada</h1>
+<p class="sub">Descubra quanto entrar para recuperar a entrada anterior e ainda lucrar 1% do capital.</p>
+
+<section class="card">
+<div class="grid">
+<div class="full"><label for="cap">Capital inicial</label><div class="f"><span>R$</span><input id="cap" inputmode="decimal" placeholder="1000,00" autocomplete="off"></div><div class="err" id="e-cap"></div></div>
+<div><label for="pct">Capital que será usado</label><div class="f r"><input id="pct" inputmode="decimal" placeholder="10" autocomplete="off"><span>%</span></div></div>
+<div><label for="odd">Odd padrão</label><div class="f n"><input id="odd" inputmode="decimal" placeholder="2,00" autocomplete="off"></div><div class="err" id="e-odd"></div></div>
+<div class="full"><label for="ant">Entrada anterior</label><div class="f"><span>R$</span><input id="ant" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
+</div>
+</section>
+
+<section class="res" aria-live="polite">
+<small>Entrada sugerida</small>
+<div class="big" id="sug">R$ 0,00</div>
+<div class="status ok" id="status" hidden></div>
+</section>
+
+<div class="stats">
+<div class="stat"><small>Capital disponível</small><b id="disp">R$ 0,00</b></div>
+<div class="stat"><small>Lucro alvo (1%)</small><b id="alvo">R$ 0,00</b></div>
+<div class="stat"><small>Retorno bruto se ganhar</small><b id="bruto">R$ 0,00</b></div>
+<div class="stat"><small>Lucro líquido se ganhar</small><b id="liq">R$ 0,00</b></div>
+<div class="stat" style="grid-column:1/-1"><small>Entrada sugerida sobre o capital disponível</small><b id="perc">0,00%</b></div>
+</div>
+
+<div class="btns">
+<button class="p" id="usar" disabled>Usar como entrada anterior</button>
+<button id="limpar">Limpar</button>
+</div>
+</main>
+
+<script>
+(function(){
+var ids=["cap","pct","odd","ant"],el={},KEY="calc-entrada-v1";
+ids.forEach(function(i){el[i]=document.getElementById(i)});
+var brl=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+function num(v){if(!v)return 0;v=String(v).trim().replace(/\s/g,"");
+ if(v.indexOf(",")>-1){v=v.replace(/\./g,"").replace(",",".")}
+ var n=parseFloat(v);return isFinite(n)?n:0}
+function $(i){return document.getElementById(i)}
+var last=0;
+function calc(){
+ var cap=num(el.cap.value),pct=num(el.pct.value),odd=num(el.odd.value),ant=num(el.ant.value);
+ var alvo=cap*0.01,disp=cap*pct/100;
+ $("e-cap").textContent=(el.cap.value&&cap<=0)?"Informe um capital maior que zero.":"";
+ $("e-odd").textContent=(el.odd.value&&odd<=1)?"A odd precisa ser maior que 1.":"";
+ var st=$("status");
+ if(cap<=0||odd<=1){last=0;$("sug").textContent=brl.format(0);["disp","alvo","bruto","liq"].forEach(function(k){$(k).textContent=brl.format(0)});$("perc").textContent="0,00%";st.hidden=true;$("usar").disabled=true;save();return}
+ var sug=(ant+alvo)/(odd-1);last=Math.round(sug*100)/100;
+ var bruto=last*odd,liq=bruto-last-ant;
+ $("sug").textContent=brl.format(last);
+ $("disp").textContent=brl.format(disp);
+ $("alvo").textContent=brl.format(alvo);
+ $("bruto").textContent=brl.format(bruto);
+ $("liq").textContent=brl.format(liq);
+ $("perc").textContent=disp>0?(last/disp*100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"%":"—";
+ st.hidden=false;
+ if(last>disp){st.className="status bad";st.textContent="Entrada sugerida acima do capital disponível."}
+ else{st.className="status ok";st.textContent="Entrada dentro do capital disponível."}
+ $("usar").disabled=false;save();
+}
+function save(){try{var o={};ids.forEach(function(i){o[i]=el[i].value});localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)ids.forEach(function(i){if(o[i]!=null)el[i].value=o[i]})}catch(e){}}
+ids.forEach(function(i){el[i].addEventListener("input",calc)});
+$("usar").addEventListener("click",function(){el.ant.value=last.toFixed(2).replace(".",",");calc()});
+$("limpar").addEventListener("click",function(){ids.forEach(function(i){el[i].value=""});calc()});
+load();calc();
+})();
+</script>
+</body>
+</html>
